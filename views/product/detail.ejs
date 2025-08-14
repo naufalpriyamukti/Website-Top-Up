@@ -1,0 +1,121 @@
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="bg-gray-800 rounded-lg border-2 border-purple-500 overflow-hidden">
+        <div class="md:flex">
+            <div class="md:w-1/2">
+                <img src="<%= product.image_url || '/images/default-game.jpg' %>" alt="<%= product.product_name %>" class="w-full h-64 md:h-full object-cover">
+            </div>
+            <div class="md:w-1/2 p-8">
+                <h1 class="text-3xl font-bold text-yellow-400 mb-2"><%= product.game_name %></h1>
+                <h2 class="text-xl text-white mb-4"><%= product.product_name %></h2>
+                <p class="text-gray-300 mb-6"><%= product.description %></p>
+
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <form id="purchaseForm" class="space-y-6">
+                        <input type="hidden" name="product_id" value="<%= product.id %>">
+                        
+                        <div>
+                            <label for="user_game_id" class="block text-sm font-medium text-gray-300 mb-2">Game User ID</label>
+                            <input type="text" id="user_game_id" name="user_game_id" required 
+                                   class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                   placeholder="Enter your game user ID">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-4">Select Package</label>
+                            <div class="space-y-3">
+                                <% product.packages.forEach((pkg, index) => { %>
+                                    <label class="flex items-center p-4 bg-gray-700 rounded-lg border border-gray-600 hover:border-purple-500 cursor-pointer transition-colors">
+                                        <input type="radio" name="package_selected" value="<%= pkg.name %>" data-price="<%= pkg.price %>" <%= index === 0 ? 'checked' : '' %>
+                                               class="mr-3 text-purple-600 focus:ring-purple-500">
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-white font-medium"><%= pkg.name %></span>
+                                                <span class="text-green-400 font-bold">Rp <%= pkg.price.toLocaleString('id-ID') %></span>
+                                            </div>
+                                        </div>
+                                    </label>
+                                <% }); %>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-700 p-4 rounded-lg">
+                            <div class="flex justify-between items-center">
+                                <span class="text-lg font-medium text-white">Total:</span>
+                                <span id="totalPrice" class="text-2xl font-bold text-green-400">Rp <%= product.packages[0].price.toLocaleString('id-ID') %></span>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="payButton"
+                                class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-300">
+                            🎮 BUY NOW!
+                        </button>
+                    </form>
+                <% } else { %>
+                    <div class="text-center py-8">
+                        <p class="text-gray-400 mb-4">Please login to purchase this product</p>
+                        <a href="/login" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg">
+                            Login
+                        </a>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update total price when package selection changes
+document.querySelectorAll('input[name="package_selected"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const price = parseInt(this.dataset.price);
+        document.getElementById('totalPrice').textContent = 'Rp ' + price.toLocaleString('id-ID');
+    });
+});
+
+// Handle purchase form submission
+document.getElementById('purchaseForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+    
+    if (!data.user_game_id.trim()) {
+        alert('Please enter your game user ID');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/products/purchase', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.token) {
+            snap.pay(result.token, {
+                onSuccess: function(result) {
+                    alert('Payment successful!');
+                    window.location.href = '/transactions/history';
+                },
+                onPending: function(result) {
+                    alert('Waiting for payment!');
+                    window.location.href = '/transactions/history';
+                },
+                onError: function(result) {
+                    alert('Payment failed!');
+                }
+            });
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred while processing your purchase');
+    }
+});
+</script>

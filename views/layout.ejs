@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Game Top-Up Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="<%= process.env.MIDTRANS_CLIENT_KEY %>"></script>
+</head>
+<body class="bg-gray-900 text-white font-pixel">
+    <nav class="bg-purple-900 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <a href="/" class="text-2xl font-bold text-yellow-400">🎮 GAME SHOP</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <% if (typeof user !== 'undefined' && user) { %>
+                        <span class="text-green-400">Hello, <%= user.username %>!</span>
+                        <% if (user.role === 'admin') { %>
+                            <a href="/admin" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded">Admin</a>
+                        <% } %>
+                        <a href="/profile" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded">Profile</a>
+                        <a href="/transactions/history" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded">History</a>
+                        <a href="/logout" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded">Logout</a>
+                    <% } else { %>
+                        <a href="/login" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded">Login</a>
+                        <a href="/register" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded">Register</a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="min-h-screen">
+        <%- body %>
+    </main>
+
+    <footer class="bg-gray-800 text-center py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="text-gray-400">© 2024 Game Top-Up Shop. All rights reserved.</p>
+            <p class="text-sm text-gray-500 mt-2">Powered by Retro Gaming Technology</p>
+        </div>
+    </footer>
+
+    <script src="/js/script.js"></script>
+</body>
+</html>

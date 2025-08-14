@@ -1,0 +1,170 @@
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-yellow-400 mb-4">🎮 ADD NEW PRODUCT</h1>
+        <a href="/admin" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded">← Back to Dashboard</a>
+    </div>
+
+    <% if (error) { %>
+        <div class="bg-red-600 text-white p-4 rounded-lg mb-6">
+            <%= error %>
+        </div>
+    <% } %>
+
+    <div class="bg-gray-800 rounded-lg border border-gray-600 p-8">
+        <form method="POST" action="/admin/add-product" enctype="multipart/form-data" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="game_name" class="block text-sm font-medium text-gray-300 mb-2">Game Name</label>
+                    <select id="game_name" name="game_name" required
+                            class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <option value="">Select Game</option>
+                        <option value="Mobile Legends">Mobile Legends</option>
+                        <option value="Free Fire">Free Fire</option>
+                        <option value="PUBG Mobile">PUBG Mobile</option>
+                        <option value="Genshin Impact">Genshin Impact</option>
+                        <option value="Arena of Valor">Arena of Valor</option>
+                        <option value="Call of Duty Mobile">Call of Duty Mobile</option>
+                        <option value="Valorant">Valorant</option>
+                        <option value="League of Legends">League of Legends</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="product_name" class="block text-sm font-medium text-gray-300 mb-2">Product Name</label>
+                    <input type="text" id="product_name" name="product_name" required
+                           class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                           placeholder="e.g., Mobile Legends Diamond">
+                </div>
+            </div>
+
+            <div>
+                <label for="description" class="block text-sm font-medium text-gray-300 mb-2">Description</label>
+                <textarea id="description" name="description" rows="3" required
+                          class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                          placeholder="Product description"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Product Image</label>
+                <div id="dropZone" class="drag-drop-area">
+                    <div class="text-center">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <div class="mt-4">
+                            <span class="text-gray-300">Drag and drop image here, or </span>
+                            <span class="text-purple-400 font-medium">browse</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">PNG, JPG, GIF up to 10MB</p>
+                        <p id="fileName" class="text-sm text-green-400 mt-2"></p>
+                    </div>
+                </div>
+                <input type="file" id="product_image" name="product_image" accept="image/*" class="hidden">
+            </div>
+
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <label class="block text-sm font-medium text-gray-300">Packages</label>
+                    <button type="button" id="addPackage" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded text-sm">
+                        Add Package
+                    </button>
+                </div>
+                <div id="packagesContainer" class="space-y-4">
+                    <div class="package-item">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-white font-medium">Package 1</h4>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Package Name</label>
+                                <input type="text" name="packages[0][name]" required
+                                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                       placeholder="e.g., 86 Diamond">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Price (Rp)</label>
+                                <input type="number" name="packages[0][price]" required
+                                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                       placeholder="15000">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-4">
+                <a href="/admin" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded">
+                    Cancel
+                </a>
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded">
+                    Add Product
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('addPackage').addEventListener('click', function() {
+    const container = document.getElementById('packagesContainer');
+    const packageCount = container.children.length;
+    
+    const packageDiv = document.createElement('div');
+    packageDiv.className = 'package-item';
+    packageDiv.innerHTML = `
+        <div class="flex justify-between items-start mb-4">
+            <h4 class="text-white font-medium">Package ${packageCount + 1}</h4>
+            <button type="button" class="remove-package bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-xs">
+                Remove
+            </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Package Name</label>
+                <input type="text" name="packages[${packageCount}][name]" required
+                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                       placeholder="e.g., 100 Diamond">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Price (Rp)</label>
+                <input type="number" name="packages[${packageCount}][price]" required
+                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                       placeholder="15000">
+            </div>
+        </div>
+    `;
+    
+    packageDiv.querySelector('.remove-package').addEventListener('click', function() {
+        packageDiv.remove();
+    });
+    
+    container.appendChild(packageDiv);
+});
+
+// Convert form data to include packages as JSON
+document.querySelector('form').addEventListener('submit', function(e) {
+    const packages = [];
+    const packageItems = document.querySelectorAll('.package-item');
+    
+    packageItems.forEach((item, index) => {
+        const name = item.querySelector(`input[name="packages[${index}][name]"]`)?.value;
+        const price = item.querySelector(`input[name="packages[${index}][price]"]`)?.value;
+        
+        if (name && price) {
+            packages.push({
+                name: name,
+                price: parseInt(price),
+                image: `/images/package-${index + 1}.jpg`
+            });
+        }
+    });
+    
+    // Create hidden input for packages JSON
+    const packagesInput = document.createElement('input');
+    packagesInput.type = 'hidden';
+    packagesInput.name = 'packages';
+    packagesInput.value = JSON.stringify(packages);
+    this.appendChild(packagesInput);
+});
+</script>
