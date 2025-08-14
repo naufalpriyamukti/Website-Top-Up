@@ -1,42 +1,103 @@
 
+<%- include('../layout', { title: 'Login', user: null, body: `
 <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-md w-full space-y-8">
         <div class="text-center">
-            <h2 class="text-3xl font-bold text-yellow-400">🎮 LOGIN</h2>
-            <p class="mt-2 text-gray-300">Sign in to your gaming account</p>
+            <h2 class="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
+                🎮 MASUK AKUN
+            </h2>
+            <p class="mt-2 text-gray-300">Lanjutkan petualangan gaming Anda</p>
         </div>
 
         <% if (error) { %>
-            <div class="bg-red-600 text-white p-4 rounded-lg">
-                <%= error %>
+            <div class="bg-red-600 text-white p-4 rounded-lg border-l-4 border-red-800">
+                <div class="flex items-center">
+                    <span class="text-xl mr-2">⚠️</span>
+                    <span><%= error %></span>
+                </div>
+            </div>
+        <% } %>
+
+        <% if (typeof success !== 'undefined' && success) { %>
+            <div class="bg-green-600 text-white p-4 rounded-lg border-l-4 border-green-800">
+                <div class="flex items-center">
+                    <span class="text-xl mr-2">✅</span>
+                    <span>Pendaftaran berhasil! Silakan login.</span>
+                </div>
             </div>
         <% } %>
 
         <form class="space-y-6" action="/login" method="POST">
             <div>
-                <label for="email" class="block text-sm font-medium text-gray-300">Email</label>
+                <label for="email" class="block text-sm font-medium text-gray-300 mb-2">
+                    📧 Email
+                </label>
                 <input id="email" name="email" type="email" required 
-                       class="mt-1 block w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                       class="block w-full px-4 py-3 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                       placeholder="Masukkan email Anda">
             </div>
 
             <div>
-                <label for="password" class="block text-sm font-medium text-gray-300">Password</label>
+                <label for="password" class="block text-sm font-medium text-gray-300 mb-2">
+                    🔒 Password
+                </label>
                 <input id="password" name="password" type="password" required 
-                       class="mt-1 block w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                       class="block w-full px-4 py-3 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                       placeholder="Masukkan password">
+            </div>
+
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <input id="remember" name="remember" type="checkbox"
+                           class="h-4 w-4 text-purple-600 bg-gray-800 border-gray-600 rounded focus:ring-purple-500">
+                    <label for="remember" class="ml-2 block text-sm text-gray-300">
+                        Ingat saya
+                    </label>
+                </div>
+                <div class="text-sm">
+                    <a href="#" class="text-purple-400 hover:text-purple-300 transition-colors">
+                        Lupa password?
+                    </a>
+                </div>
             </div>
 
             <div>
                 <button type="submit" 
-                        class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-300">
-                    LOGIN
+                        class="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-bold py-3 px-6 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg">
+                    🚀 MASUK SEKARANG
                 </button>
             </div>
 
             <div class="text-center">
-                <p class="text-gray-400">Don't have an account? 
-                    <a href="/register" class="text-yellow-400 hover:text-yellow-300">Register here</a>
+                <p class="text-gray-400">Belum punya akun? 
+                    <a href="/register" class="text-yellow-400 hover:text-yellow-300 font-medium transition-colors">
+                        Daftar di sini
+                    </a>
                 </p>
             </div>
         </form>
+
+        <!-- Quick Login Demo -->
+        <div class="border-t border-gray-700 pt-6">
+            <p class="text-center text-sm text-gray-400 mb-4">Demo Login Cepat:</p>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="quickLogin('admin@example.com', 'admin123')" 
+                        class="bg-red-600 hover:bg-red-700 text-white text-xs py-2 px-3 rounded transition-colors">
+                    🔧 Login Admin
+                </button>
+                <button onclick="quickLogin('user@example.com', 'user123')" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white text-xs py-2 px-3 rounded transition-colors">
+                    👤 Login User
+                </button>
+            </div>
+        </div>
     </div>
 </div>
+
+<script>
+function quickLogin(email, password) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = password;
+}
+</script>
+`}) %>

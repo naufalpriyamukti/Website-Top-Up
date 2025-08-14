@@ -1,166 +1,232 @@
 
-// Main JavaScript file for retro game shop
-
-// Initialize page
+// Search functionality
 document.addEventListener('DOMContentLoaded', function() {
-    // Add retro effects
-    addRetroEffects();
+    const searchInput = document.getElementById('searchInput');
+    const productsGrid = document.getElementById('products-grid');
+    const categoryButtons = document.querySelectorAll('.category-btn');
     
-    // Initialize drag and drop if exists
-    initializeDragDrop();
-    
-    // Initialize package management if exists
-    initializePackageManagement();
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const productCards = document.querySelectorAll('.product-card');
+            
+            productCards.forEach(card => {
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const description = card.querySelector('p').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                    card.style.display = 'block';
+                    card.classList.add('animate-fade-in');
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Show "no results" message if no products visible
+            const visibleCards = Array.from(productCards).filter(card => card.style.display !== 'none');
+            if (visibleCards.length === 0 && searchTerm.length > 0) {
+                showNoResults();
+            } else {
+                hideNoResults();
+            }
+        });
+    }
+
+    // Category filtering
+    categoryButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const category = this.dataset.category;
+            
+            // Update active button
+            categoryButtons.forEach(btn => btn.classList.remove('bg-purple-600'));
+            this.classList.add('bg-purple-600');
+            
+            // Filter products (this would require category data in the cards)
+            filterByCategory(category);
+        });
+    });
+
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+
+    // Loading animation for product cards
+    const productCards = document.querySelectorAll('.product-card');
+    productCards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.classList.add('animate-slide-up');
+    });
+
+    // Dropdown menu functionality
+    const dropdownButton = document.querySelector('.group');
+    if (dropdownButton) {
+        dropdownButton.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const dropdown = this.querySelector('div[class*="group-hover"]');
+            if (dropdown) {
+                dropdown.classList.toggle('opacity-100');
+                dropdown.classList.toggle('visible');
+                dropdown.classList.toggle('opacity-0');
+                dropdown.classList.toggle('invisible');
+            }
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function() {
+            const dropdown = dropdownButton.querySelector('div[class*="group-hover"]');
+            if (dropdown) {
+                dropdown.classList.add('opacity-0', 'invisible');
+                dropdown.classList.remove('opacity-100', 'visible');
+            }
+        });
+    }
 });
 
-function addRetroEffects() {
-    // Add glow effect to important elements
-    const glowElements = document.querySelectorAll('.retro-glow, h1, h2, .text-yellow-400');
-    glowElements.forEach(element => {
-        element.style.textShadow = '0 0 10px currentColor';
-    });
-    
-    // Add hover effects to cards
-    const cards = document.querySelectorAll('.retro-card, .bg-gray-800');
-    cards.forEach(card => {
-        card.addEventListener('mouseenter', function() {
-            this.style.transform = 'translateY(-5px)';
-            this.style.boxShadow = '0 10px 30px rgba(139, 92, 246, 0.3)';
-        });
-        
-        card.addEventListener('mouseleave', function() {
-            this.style.transform = 'translateY(0)';
-            this.style.boxShadow = '';
-        });
-    });
+function showNoResults() {
+    let noResultsDiv = document.getElementById('no-results');
+    if (!noResultsDiv) {
+        noResultsDiv = document.createElement('div');
+        noResultsDiv.id = 'no-results';
+        noResultsDiv.className = 'col-span-full text-center py-12';
+        noResultsDiv.innerHTML = `
+            <div class="text-6xl mb-4">🔍</div>
+            <h3 class="text-2xl font-bold text-gray-400 mb-2">Produk Tidak Ditemukan</h3>
+            <p class="text-gray-500">Coba kata kunci lain atau lihat semua produk</p>
+        `;
+        document.getElementById('products-grid').appendChild(noResultsDiv);
+    }
+    noResultsDiv.style.display = 'block';
 }
 
-function initializeDragDrop() {
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('product_image');
-    
-    if (!dropZone || !fileInput) return;
-    
-    dropZone.addEventListener('dragover', function(e) {
-        e.preventDefault();
-        this.classList.add('drag-over');
-    });
-    
-    dropZone.addEventListener('dragleave', function(e) {
-        e.preventDefault();
-        this.classList.remove('drag-over');
-    });
-    
-    dropZone.addEventListener('drop', function(e) {
-        e.preventDefault();
-        this.classList.remove('drag-over');
-        
-        const files = e.dataTransfer.files;
-        if (files.length > 0) {
-            fileInput.files = files;
-            updateFileName(files[0].name);
-        }
-    });
-    
-    dropZone.addEventListener('click', function() {
-        fileInput.click();
-    });
-    
-    fileInput.addEventListener('change', function() {
-        if (this.files.length > 0) {
-            updateFileName(this.files[0].name);
-        }
-    });
-    
-    function updateFileName(fileName) {
-        const fileNameSpan = document.getElementById('fileName');
-        if (fileNameSpan) {
-            fileNameSpan.textContent = fileName;
-        }
+function hideNoResults() {
+    const noResultsDiv = document.getElementById('no-results');
+    if (noResultsDiv) {
+        noResultsDiv.style.display = 'none';
     }
 }
 
-function initializePackageManagement() {
-    const addPackageBtn = document.getElementById('addPackage');
-    const packagesContainer = document.getElementById('packagesContainer');
+function filterByCategory(category) {
+    const productCards = document.querySelectorAll('.product-card');
     
-    if (!addPackageBtn || !packagesContainer) return;
-    
-    let packageCount = packagesContainer.children.length;
-    
-    addPackageBtn.addEventListener('click', function() {
-        const packageDiv = createPackageElement(packageCount);
-        packagesContainer.appendChild(packageDiv);
-        packageCount++;
-    });
-    
-    // Add remove functionality to existing packages
-    document.querySelectorAll('.remove-package').forEach(btn => {
-        btn.addEventListener('click', function() {
-            this.parentElement.remove();
-        });
+    productCards.forEach(card => {
+        if (category === 'all') {
+            card.style.display = 'block';
+        } else {
+            // This would require category data in the HTML
+            // For now, show all cards
+            card.style.display = 'block';
+        }
     });
 }
 
-function createPackageElement(index) {
-    const div = document.createElement('div');
-    div.className = 'package-item';
-    div.innerHTML = `
-        <div class="flex justify-between items-start mb-4">
-            <h4 class="text-white font-medium">Package ${index + 1}</h4>
-            <button type="button" class="remove-package bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-xs">
-                Remove
-            </button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Package Name</label>
-                <input type="text" name="packages[${index}][name]" required
-                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                       placeholder="e.g., 100 Diamond">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Price (Rp)</label>
-                <input type="number" name="packages[${index}][price]" required
-                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                       placeholder="15000">
-            </div>
-        </div>
-    `;
-    
-    // Add remove functionality
-    div.querySelector('.remove-package').addEventListener('click', function() {
-        div.remove();
+// Form validation
+function validateForm(formId) {
+    const form = document.getElementById(formId);
+    if (!form) return false;
+
+    const inputs = form.querySelectorAll('input[required], select[required]');
+    let isValid = true;
+
+    inputs.forEach(input => {
+        if (!input.value.trim()) {
+            input.classList.add('border-red-500');
+            isValid = false;
+        } else {
+            input.classList.remove('border-red-500');
+        }
     });
-    
-    return div;
+
+    return isValid;
 }
 
-// Utility functions
-function formatCurrency(amount) {
-    return new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR'
-    }).format(amount);
+// Password strength indicator
+function checkPasswordStrength(password) {
+    let strength = 0;
+    const checks = [
+        /.{8,}/, // At least 8 characters
+        /[a-z]/, // Lowercase letter
+        /[A-Z]/, // Uppercase letter
+        /[0-9]/, // Number
+        /[^A-Za-z0-9]/ // Special character
+    ];
+
+    checks.forEach(check => {
+        if (check.test(password)) strength++;
+    });
+
+    return strength;
 }
 
-function showNotification(message, type = 'info') {
+// Notification system
+function showNotification(message, type = 'success') {
     const notification = document.createElement('div');
-    notification.className = `fixed top-4 right-4 px-6 py-4 rounded-lg text-white font-medium z-50 ${
+    notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
         type === 'success' ? 'bg-green-600' : 
         type === 'error' ? 'bg-red-600' : 
         'bg-blue-600'
-    }`;
-    notification.textContent = message;
+    } text-white transform translate-x-full transition-transform duration-300`;
+    
+    notification.innerHTML = `
+        <div class="flex items-center">
+            <span class="mr-2">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+            <span>${message}</span>
+            <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-xl">&times;</button>
+        </div>
+    `;
     
     document.body.appendChild(notification);
     
+    // Slide in
     setTimeout(() => {
-        notification.remove();
+        notification.classList.remove('translate-x-full');
+    }, 100);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        notification.classList.add('translate-x-full');
+        setTimeout(() => notification.remove(), 300);
     }, 5000);
 }
 
-// Global error handling
-window.addEventListener('error', function(e) {
-    console.error('Global error:', e.error);
-});
+// Copy to clipboard
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        showNotification('Berhasil disalin ke clipboard!');
+    }).catch(() => {
+        showNotification('Gagal menyalin ke clipboard', 'error');
+    });
+}
+
+// Format currency
+function formatCurrency(amount) {
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0
+    }).format(amount);
+}
+
+// Loading state management
+function showLoading(element) {
+    if (element) {
+        element.disabled = true;
+        element.innerHTML = '<span class="animate-spin">⏳</span> Loading...';
+    }
+}
+
+function hideLoading(element, originalText) {
+    if (element) {
+        element.disabled = false;
+        element.innerHTML = originalText;
+    }
+}

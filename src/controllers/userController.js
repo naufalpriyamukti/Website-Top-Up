@@ -18,7 +18,8 @@ class UserController {
   }
 
   static async showLogin(req, res) {
-    res.render('auth/login', { title: 'Login', error: null });
+    const success = req.query.success === '1';
+    res.render('auth/login', { title: 'Login', error: null, success });
   }
 
   static async showRegister(req, res) {
@@ -68,12 +69,26 @@ class UserController {
 
   static async register(req, res) {
     try {
-      const { username, email, password, confirmPassword } = req.body;
+      const { username, email, password, confirmPassword, role } = req.body;
 
       if (password !== confirmPassword) {
         return res.render('auth/register', { 
           title: 'Register', 
           error: 'Password tidak cocok' 
+        });
+      }
+
+      if (!role || !['user', 'admin'].includes(role)) {
+        return res.render('auth/register', { 
+          title: 'Register', 
+          error: 'Pilih role yang valid' 
+        });
+      }
+
+      if (password.length < 6) {
+        return res.render('auth/register', { 
+          title: 'Register', 
+          error: 'Password minimal 6 karakter' 
         });
       }
 
@@ -85,7 +100,7 @@ class UserController {
         });
       }
 
-      await User.create({ username, email, password, role: 'user' });
+      await User.create({ username, email, password, role });
       res.redirect('/login?success=1');
     } catch (error) {
       console.error(error);

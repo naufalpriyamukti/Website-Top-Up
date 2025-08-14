@@ -14,12 +14,29 @@ deploymentTarget = "autoscale"
 ignorePorts = false
 
 [workflows]
-runButton = "Run"
+runButton = "Setup Database & Run"
 
 [[workflows.workflow]]
 name = "Run"
 author = 46400483
 mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "node index.js"
+
+[[workflows.workflow]]
+name = "Setup Database & Run"
+author = 46400483
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "mysql -u root -e \"CREATE DATABASE IF NOT EXISTS topup_game_shop;\""
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "mysql -u root topup_game_shop < database.sql"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"

@@ -44,8 +44,11 @@ CREATE TABLE transactions (
 
 -- Insert default admin user
 INSERT INTO users (username, email, password, role) VALUES 
-('admin', 'admin@example.com', '$2a$10$1jW0FgzQvE.OdZ7W0JqmKO2T1XvOFI7LHzI8oT5nrEr9E0hT8A8Wy', 'admin');
--- Password: admin123
+('admin', 'admin@example.com', '$2a$10$1jW0FgzQvE.OdZ7W0JqmKO2T1XvOFI7LHzI8oT5nrEr9E0hT8A8Wy', 'admin'),
+('ProGamer', 'user@example.com', '$2a$10$1jW0FgzQvE.OdZ7W0JqmKO2T1XvOFI7LHzI8oT5nrEr9E0hT8A8Wy', 'user'),
+('GameMaster', 'gamer@example.com', '$2a$10$1jW0FgzQvE.OdZ7W0JqmKO2T1XvOFI7LHzI8oT5nrEr9E0hT8A8Wy', 'user');
+-- Password for all: admin123
+-- user123 password: $2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi
 
 -- Insert sample products
 INSERT INTO products (game_name, product_name, description, price, image_url, packages) VALUES 
