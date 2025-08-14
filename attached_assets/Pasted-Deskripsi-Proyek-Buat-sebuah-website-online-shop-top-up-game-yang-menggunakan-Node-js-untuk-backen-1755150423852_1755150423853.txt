@@ -1,0 +1,118 @@
+Deskripsi Proyek:
+Buat sebuah website online shop top-up game yang menggunakan Node.js untuk backend, MySQL untuk database, dan Midtrans Sandbox untuk pembayaran. Website ini memiliki dua jenis pengguna: User dan Admin/Penjual. Admin/Penjual dapat menambah, mengelola (CRUD), dan menampilkan produk top-up game, sementara User dapat melihat produk, melakukan pembelian, dan memantau status transaksi. Website ini harus memiliki desain retro games yang ringan dan responsif.
+________________________________________
+Fitur Utama:
+1. Halaman Admin/Penjual (CRUD Produk)
+•	Menambah Produk:
+o	Admin/Penjual dapat menambah produk top-up game dengan memilih nama game dari daftar, meng-upload gambar produk melalui drag-and-drop atau import gambar, dan menambahkan deskripsi produk.
+o	Admin/Penjual menentukan jumlah top-up (misalnya 10 diamond, 100 gold, dll.) dan meng-upload gambar untuk tiap item top-up tersebut.
+•	Mengelola Produk:
+o	Admin/Penjual dapat mengedit atau menghapus produk yang sudah ada di website.
+•	Card Produk:
+o	Setiap produk yang ditambahkan admin/penjual akan muncul sebagai card di halaman utama dengan gambar, nama, harga, dan deskripsi produk. Card ini juga memiliki tombol untuk melihat detail produk yang berisi form masukan id user, pilihan paket top up contoh: 1 diamond,2 diamond,.
+________________________________________
+2. Halaman Detail Produk:
+•	Informasi Detail Produk:
+o	Halaman ini menampilkan informasi lengkap produk, seperti nama game, gambar item top-up, harga, dan deskripsi.
+•	Pembayaran dengan Midtrans Sandbox:
+o	Setelah memilih produk, user dapat melakukan pembayaran menggunakan Midtrans Sandbox, dengan pilihan seperti bank transfer, e-wallet, atau kartu kredit.
+•	Status Pembayaran:
+o	Halaman ini akan menampilkan status pembayaran, apakah pembayaran sedang diproses, berhasil, atau gagal. Jika pembayaran berhasil, status transaksi akan diperbarui menjadi "Selesai".
+________________________________________
+3. Halaman User (Melihat dan Membeli Produk):
+•	Navbar berisi login/register, jika belum login atau register setelah itu ada menu profile, searching, footer juga ada dan tata letak perhatikan
+•	Melihat Produk:
+
+o	User dapat melihat produk dalam bentuk card di halaman utama, dengan gambar, nama, dan harga produk.
+o	User dapat mengklik salah satu produk untuk melihat detail lebih lanjut dan memilih jumlah top-up yang ingin dibeli.
+•	Melakukan Pembelian:
+o	Setelah memilih jumlah top-up, user dapat melanjutkan ke halaman pembayaran menggunakan metode pembayaran yang tersedia.
+•	Status Pembayaran:
+o	Setelah pembayaran, user dapat melihat status pembayaran produk mereka: apakah dalam proses, menunggu pembayaran, atau selesai.
+o	Status pembayaran akan ditampilkan di halaman riwayat transaksi atau akun user.
+•	Menu profile
+
+
+________________________________________
+4. Status Pembayaran (Proses, Menunggu, Selesai):
+•	Proses Pembayaran:
+o	Setelah transaksi dilakukan, status transaksi akan ditandai sebagai "Menunggu Pembayaran" hingga pembayaran diproses.
+•	Status Pembayaran:
+o	User dapat melihat status transaksi mereka di halaman riwayat transaksi. Jika pembayaran diterima dan diverifikasi, status akan berubah menjadi "Selesai".
+•	Transaksi Gagal:
+o	Jika pembayaran gagal, status akan menunjukkan "Pembayaran Gagal" dan memberi petunjuk untuk mencoba lagi.
+________________________________________
+5. Integrasi Midtrans Sandbox:
+•	Metode Pembayaran:
+o	Integrasikan Midtrans Sandbox untuk menerima berbagai metode pembayaran seperti bank transfer, e-wallet, dan kartu kredit.
+o	Gunakan API Midtrans untuk memverifikasi pembayaran dan memperbarui status transaksi.
+________________________________________
+6. Desain UI/UX:
+•	Tema Retro Games:
+o	Desain website dengan elemen retro games seperti font pixelated, warna-warna cerah, dan gambar ikonik game klasik.
+o	Pastikan desain ringan dan responsif, agar website mudah digunakan di perangkat desktop dan mobile.
+•	Pengalaman Pengguna yang Intuitif:
+o	User dapat dengan mudah menavigasi website untuk melihat produk, memilih produk, dan melakukan pembayaran.
+o	Admin/Penjual memiliki antarmuka yang jelas untuk menambah, mengedit, dan menghapus produk.
+•	Alur Pengguna (User):
+1.	Masuk ke Halaman Utama:
+	User melihat card produk dengan gambar, nama, dan harga.
+2.	Pilih Produk dan Melihat Detail:
+	User memilih produk dan melihat informasi lebih detail di halaman produk.
+3.	Pilih Jumlah Top-Up dan Metode Pembayaran:
+	Setelah memilih produk, User memilih jumlah top-up dan melanjutkan ke proses pembayaran menggunakan Midtrans.
+4.	Lakukan Pembayaran dengan Midtrans:
+	Setelah memilih metode pembayaran, User menyelesaikan pembayaran melalui Midtrans Sandbox.
+5.	Pantau Status Pembayaran:
+	User dapat melihat status pembayaran produk mereka di halaman riwayat transaksi, dengan status yang menunjukkan apakah pembayaran sedang diproses, menunggu, atau sudah selesai.
+•	Riwayat Transaksi:
+o	User dapat melihat transaksi yang telah dilakukan, termasuk status pembayaran dan riwayat produk yang telah dibeli.
+________________________________________
+Fitur Admin/Penjual:
+1.	Menambah Produk:
+o	Admin/Penjual dapat menambah produk top-up game dengan memilih nama game, meng-upload gambar menggunakan drag-and-drop atau import, dan menentukan harga serta deskripsi.
+2.	Mengedit atau Menghapus Produk:
+o	Admin/Penjual dapat mengedit atau menghapus produk dari daftar.
+3.	Melihat Status Transaksi:
+o	Admin/Penjual dapat melihat daftar transaksi, memeriksa status pembayaran, dan mengonfirmasi transaksi yang berhasil.
+________________________________________
+Teknologi yang Digunakan:
+•	Backend: Node.js dengan Express untuk menangani routing dan server.
+•	Database: MySQL untuk menyimpan data produk, transaksi, dan informasi pengguna.
+•	Frontend: HTML, CSS (menggunakan framework seperti Tailwind CSS atau custom CSS), dan JavaScript untuk interaktivitas.
+•	Payment Gateway: Midtrans Sandbox untuk memproses transaksi.
+•	File Upload: Menggunakan fitur drag-and-drop untuk meng-upload gambar produk.
+•	EJS: Untuk rendering halaman dinamis.
+•	MJS: Untuk menggunakan modular JavaScript (ES6 Modules).
+________________________________________
+Langkah Pengembangan:
+1.	Pengaturan Backend (Node.js dan Express):
+o	Siapkan server Express dan konfigurasi routes untuk menampilkan produk, halaman detail produk, dan proses pembayaran.
+o	Integrasikan Midtrans Sandbox untuk menangani pembayaran.
+2.	Frontend (HTML, EJS, CSS):
+o	Desain halaman utama dengan card untuk produk.
+o	Desain halaman detail produk dengan pilihan top-up dan pembayaran.
+o	Desain halaman admin untuk menambah, mengedit, dan menghapus produk.
+3.	Integrasi Pembayaran (Midtrans Sandbox):
+o	Mengonfigurasi Midtrans Sandbox untuk memproses pembayaran dan memperbarui status transaksi berdasarkan hasil verifikasi pembayaran.
+4.	Uji Coba dan Deployment:
+o	Lakukan pengujian menyeluruh untuk memastikan semua fitur berfungsi dengan baik, terutama pembayaran dan pembaruan status transaksi.
+o	Deploy website ke server yang mendukung Node.js seperti Heroku atau DigitalOcean.
+________________________________________
+
+TATA STRUKTUR FOLDERNYA SEBAGAI BERIKUT:
+
+•	src/: Folder utama yang berisi semua kode sumber aplikasi.
+•	routes/: Berisi definisi rute API (endpoint) yang akan ditangani oleh aplikasi.
+•	controllers/: Menyimpan logika bisnis yang berhubungan dengan rute, seperti memproses data, memanggil model, dan mengembalikan respons.
+•	models/: Berisi definisi skema data (misalnya, untuk basis data) dan interaksi dengan basis data.
+•	middlewares/: Berisi fungsi perantara (middleware) yang dapat digunakan untuk memproses permintaan sebelum mencapai rute, seperti autentikasi, validasi, atau logging.
+•	public/: (opsional) Untuk menyimpan file statis seperti gambar, CSS, dan JavaScript yang digunakan di sisi klien.
+•	config/: Berisi berkas konfigurasi, seperti pengaturan basis data, kunci API, dan informasi lingkungan lainnya. 
+File:
+•	app.js atau server.js: Berkas utama yang memulai server dan menangani konfigurasi dasar aplikasi. 
+•	.env: Berisi variabel lingkungan (environment variables) seperti kunci API dan informasi sensitif lainnya. Berkas ini sebaiknya tidak dilacak oleh sistem kontrol versi (misalnya, Git). 
+•	package.json: Berisi metadata proyek, seperti nama, versi, dependensi, dan skrip. 
+•	package-lock.json: Melacak dependensi yang terinstal secara spesifik untuk memastikan konsistensi pada berbagai lingkungan. 
+•	.gitignore: Berkas yang berisi daftar file dan folder yang akan diabaikan oleh Git. 
+
