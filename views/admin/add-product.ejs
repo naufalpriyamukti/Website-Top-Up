@@ -1,104 +1,111 @@
 
-<div class="max-w-4xl mx-auto px-4 py-8">
-    <div class="mb-8">
-        <h1 class="text-3xl font-bold text-yellow-400 mb-4">🎮 ADD NEW PRODUCT</h1>
-        <a href="/admin" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded">← Back to Dashboard</a>
-    </div>
-
-    <% if (error) { %>
-        <div class="bg-red-600 text-white p-4 rounded-lg mb-6">
-            <%= error %>
+<%- include('../layout', { title: title, user: user, body: `
+<div class="min-h-screen bg-gray-900 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="flex items-center mb-8">
+            <a href="/admin/products" class="text-gray-300 hover:text-white mr-4">
+                ← Kembali ke Daftar Produk
+            </a>
+            <div>
+                <h1 class="text-3xl font-bold text-white">
+                    <%= product ? '✏️ Edit Produk' : '➕ Tambah Produk' %>
+                </h1>
+                <p class="text-gray-300 mt-2">
+                    <%= product ? 'Edit informasi produk game' : 'Tambahkan produk game baru ke toko' %>
+                </p>
+            </div>
         </div>
-    <% } %>
 
-    <div class="bg-gray-800 rounded-lg border border-gray-600 p-8">
-        <form method="POST" action="/admin/add-product" enctype="multipart/form-data" class="space-y-6">
+        <!-- Alert Messages -->
+        <% if (error) { %>
+            <div class="bg-red-600 text-white p-4 rounded-lg mb-6">
+                <span>⚠️ <%= error %></span>
+            </div>
+        <% } %>
+        
+        <% if (success) { %>
+            <div class="bg-green-600 text-white p-4 rounded-lg mb-6">
+                <span>✅ <%= success %></span>
+            </div>
+        <% } %>
+
+        <!-- Form -->
+        <form method="POST" enctype="multipart/form-data" class="bg-gray-800 rounded-lg shadow-xl p-8 space-y-6">
+            <!-- Basic Information -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label for="game_name" class="block text-sm font-medium text-gray-300 mb-2">Game Name</label>
-                    <select id="game_name" name="game_name" required
-                            class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
-                        <option value="">Select Game</option>
-                        <option value="Mobile Legends">Mobile Legends</option>
-                        <option value="Free Fire">Free Fire</option>
-                        <option value="PUBG Mobile">PUBG Mobile</option>
-                        <option value="Genshin Impact">Genshin Impact</option>
-                        <option value="Arena of Valor">Arena of Valor</option>
-                        <option value="Call of Duty Mobile">Call of Duty Mobile</option>
-                        <option value="Valorant">Valorant</option>
-                        <option value="League of Legends">League of Legends</option>
-                    </select>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">🎮 Nama Game</label>
+                    <input type="text" name="game_name" required 
+                           value="<%= product ? product.game_name : '' %>"
+                           class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                           placeholder="contoh: Mobile Legends">
                 </div>
 
                 <div>
-                    <label for="product_name" class="block text-sm font-medium text-gray-300 mb-2">Product Name</label>
-                    <input type="text" id="product_name" name="product_name" required
-                           class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                           placeholder="e.g., Mobile Legends Diamond">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">💎 Nama Produk</label>
+                    <input type="text" name="product_name" required 
+                           value="<%= product ? product.product_name : '' %>"
+                           class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                           placeholder="contoh: Mobile Legends Diamond">
                 </div>
             </div>
 
+            <!-- Description -->
             <div>
-                <label for="description" class="block text-sm font-medium text-gray-300 mb-2">Description</label>
-                <textarea id="description" name="description" rows="3" required
-                          class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                          placeholder="Product description"></textarea>
+                <label class="block text-sm font-medium text-gray-300 mb-2">📝 Deskripsi</label>
+                <textarea name="description" required rows="4"
+                          class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                          placeholder="Deskripsi produk..."><%= product ? product.description : '' %></textarea>
             </div>
 
+            <!-- Price and Image -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">💰 Harga Base (Rp)</label>
+                    <input type="number" name="price" required min="0" step="100"
+                           value="<%= product ? product.price : '' %>"
+                           class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                           placeholder="15000">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">🖼️ Gambar Produk</label>
+                    <input type="file" name="image" accept="image/*"
+                           class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <% if (product && product.image_url) { %>
+                        <div class="mt-2">
+                            <img src="<%= product.image_url %>" alt="Current image" 
+                                 class="w-20 h-20 object-cover rounded border">
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Packages Management -->
             <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Product Image</label>
-                <div id="dropZone" class="drag-drop-area">
-                    <div class="text-center">
-                        <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                        <div class="mt-4">
-                            <span class="text-gray-300">Drag and drop image here, or </span>
-                            <span class="text-purple-400 font-medium">browse</span>
-                        </div>
-                        <p class="text-xs text-gray-500 mt-2">PNG, JPG, GIF up to 10MB</p>
-                        <p id="fileName" class="text-sm text-green-400 mt-2"></p>
-                    </div>
+                <label class="block text-sm font-medium text-gray-300 mb-4">📦 Package Top-up</label>
+                <div id="packages-container" class="space-y-4">
+                    <!-- Packages akan dirender oleh JavaScript -->
                 </div>
-                <input type="file" id="product_image" name="product_image" accept="image/*" class="hidden">
+                <button type="button" onclick="addPackage()" 
+                        class="mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">
+                    ➕ Tambah Package
+                </button>
             </div>
 
-            <div>
-                <div class="flex justify-between items-center mb-4">
-                    <label class="block text-sm font-medium text-gray-300">Packages</label>
-                    <button type="button" id="addPackage" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded text-sm">
-                        Add Package
-                    </button>
-                </div>
-                <div id="packagesContainer" class="space-y-4">
-                    <div class="package-item">
-                        <div class="flex justify-between items-start mb-4">
-                            <h4 class="text-white font-medium">Package 1</h4>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-300 mb-2">Package Name</label>
-                                <input type="text" name="packages[0][name]" required
-                                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                       placeholder="e.g., 86 Diamond">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-300 mb-2">Price (Rp)</label>
-                                <input type="number" name="packages[0][price]" required
-                                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                       placeholder="15000">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <!-- Hidden packages JSON -->
+            <input type="hidden" name="packages" id="packages-json">
 
-            <div class="flex justify-end space-x-4">
-                <a href="/admin" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded">
-                    Cancel
+            <!-- Submit Button -->
+            <div class="flex justify-end space-x-4 pt-6 border-t border-gray-700">
+                <a href="/admin/products" 
+                   class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                    Batal
                 </a>
-                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded">
-                    Add Product
+                <button type="submit" 
+                        class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition-colors">
+                    <%= product ? '💾 Update Produk' : '🚀 Tambah Produk' %>
                 </button>
             </div>
         </form>
@@ -106,65 +113,72 @@
 </div>
 
 <script>
-document.getElementById('addPackage').addEventListener('click', function() {
-    const container = document.getElementById('packagesContainer');
-    const packageCount = container.children.length;
-    
-    const packageDiv = document.createElement('div');
-    packageDiv.className = 'package-item';
-    packageDiv.innerHTML = `
-        <div class="flex justify-between items-start mb-4">
-            <h4 class="text-white font-medium">Package ${packageCount + 1}</h4>
-            <button type="button" class="remove-package bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-xs">
-                Remove
-            </button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Package Name</label>
-                <input type="text" name="packages[${packageCount}][name]" required
-                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                       placeholder="e.g., 100 Diamond">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-300 mb-2">Price (Rp)</label>
-                <input type="number" name="packages[${packageCount}][price]" required
-                       class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                       placeholder="15000">
-            </div>
-        </div>
-    `;
-    
-    packageDiv.querySelector('.remove-package').addEventListener('click', function() {
-        packageDiv.remove();
-    });
-    
-    container.appendChild(packageDiv);
-});
+let packages = <%= product && product.packages ? JSON.stringify(product.packages) : '[]' %>;
 
-// Convert form data to include packages as JSON
-document.querySelector('form').addEventListener('submit', function(e) {
-    const packages = [];
-    const packageItems = document.querySelectorAll('.package-item');
-    
-    packageItems.forEach((item, index) => {
-        const name = item.querySelector(`input[name="packages[${index}][name]"]`)?.value;
-        const price = item.querySelector(`input[name="packages[${index}][price]"]`)?.value;
-        
-        if (name && price) {
-            packages.push({
-                name: name,
-                price: parseInt(price),
-                image: `/images/package-${index + 1}.jpg`
-            });
-        }
+function renderPackages() {
+    const container = document.getElementById('packages-container');
+    container.innerHTML = '';
+
+    packages.forEach((pkg, index) => {
+        const packageDiv = document.createElement('div');
+        packageDiv.className = 'bg-gray-700 p-4 rounded-lg';
+        packageDiv.innerHTML = \`
+            <div class="flex justify-between items-start mb-3">
+                <h4 class="text-white font-medium">Package \${index + 1}</h4>
+                <button type="button" onclick="removePackage(\${index})" 
+                        class="text-red-400 hover:text-red-300 text-sm">
+                    🗑️ Hapus
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Nama Package</label>
+                    <input type="text" value="\${pkg.name || ''}" onchange="updatePackage(\${index}, 'name', this.value)"
+                           class="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm"
+                           placeholder="86 Diamond">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">Harga (Rp)</label>
+                    <input type="number" value="\${pkg.price || ''}" onchange="updatePackage(\${index}, 'price', parseFloat(this.value))"
+                           class="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm"
+                           placeholder="15000">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-1">URL Gambar</label>
+                    <input type="text" value="\${pkg.image || ''}" onchange="updatePackage(\${index}, 'image', this.value)"
+                           class="w-full px-3 py-2 bg-gray-600 border border-gray-500 rounded text-white text-sm"
+                           placeholder="/images/ml-86.jpg">
+                </div>
+            </div>
+        \`;
+        container.appendChild(packageDiv);
     });
-    
-    // Create hidden input for packages JSON
-    const packagesInput = document.createElement('input');
-    packagesInput.type = 'hidden';
-    packagesInput.name = 'packages';
-    packagesInput.value = JSON.stringify(packages);
-    this.appendChild(packagesInput);
+
+    updatePackagesJson();
+}
+
+function addPackage() {
+    packages.push({ name: '', price: 0, image: '' });
+    renderPackages();
+}
+
+function removePackage(index) {
+    packages.splice(index, 1);
+    renderPackages();
+}
+
+function updatePackage(index, field, value) {
+    packages[index][field] = value;
+    updatePackagesJson();
+}
+
+function updatePackagesJson() {
+    document.getElementById('packages-json').value = JSON.stringify(packages);
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    renderPackages();
 });
 </script>
+`}) %>
